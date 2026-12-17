@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stageup-backend
+  namespace: stageup
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: stageup-backend
+  template:
+    metadata:
+      labels:
+        app: stageup-backend
+    spec:
+      # Espera a que PostgreSQL acepte conexiones antes de arrancar la API
+      initContainers:
+        - name: esperar-bd
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z stageup-db 5432; do echo esperando la base de datos; sleep 2; done"]
+      containers:
+        - name: backend
+          image: stageup-backend:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3001
+          envFrom:
+          - configMapRef:
+            name: stageup-config
+          - secretRef:
+            name: stageup-secret
+          - secretRef:
+      name: stageup-smtp
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3001
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stageup-backend
+  namespace: stageup
+spec:
+  selector:
+    app: stageup-backend
+  ports:
+    - port: 3001
+      targetPort: 3001

@@ -1,0 +1,94 @@
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: stageup-db-datos
+  namespace: stageup
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stageup-db
+  namespace: stageup
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: stageup-db
+  template:
+    metadata:
+      labels:
+        app: stageup-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: stageup-config
+                  key: DB_USER
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: stageup-config
+                  key: DB_NAME
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stageup-secret
+                  key: DB_PASSWORD
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - stageupdenataliaruby
+                - -d
+                - stageup
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: datos
+              mountPath: /var/lib/postgresql/data
+            - name: sql-inicial
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+      volumes:
+        - name: datos
+          persistentVolumeClaim:
+            claimName: stageup-db-datos
+        - name: sql-inicial
+          configMap:
+            name: stageup-sql
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stageup-db
+  namespace: stageup
+spec:
+  selector:
+    app: stageup-db
+  ports:
+    - port: 5432
+      targetPort: 5432

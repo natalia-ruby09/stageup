@@ -1,0 +1,13 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stageup-config
+  namespace: stageup
+data:
+  PORT: "3001"
+  FRONTEND_URL: "http://localhost:8080"
+  DB_HOST: "stageup-db"
+  DB_PORT: "5432"
+  DB_USER: "stageupdenataliaruby"
+  DB_NAME: "stageup"
