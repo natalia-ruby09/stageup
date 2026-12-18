@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StageUp — Entrega del proyecto</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 780px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.55;
+      color: #1f2937;
+    }
+    h1, h2 {
+      margin-bottom: 0.45rem;
+    }
+    .box {
+      background: #f3f4f6;
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+    ul {
+      padding-left: 1.25rem;
+      margin: 0.5rem 0;
+    }
+    code {
+      background: #e5e7eb;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>StageUp — Entrega del proyecto</h1>
+  <p>Plataforma web full-stack (NestJS, React + TypeScript + Vite, PostgreSQL, Docker y Kubernetes).</p>
+
+  <div class="box">
+    <h2>Enlaces principales</h2>
+    <ul>
+      <li><a href="https://github.com/natalia-ruby09/stageup">Repositorio en GitHub</a></li>
+      <li><a href="https://github.com/natalia-ruby09/stageup/blob/principal/README.md">Documentación README.md</a></li>
+      <li><a href="https://stageup-frontend.onrender.com">Frontend desplegado (Render)</a></li>
+      <li><a href="https://stageup-backend.onrender.com">Backend API (Render)</a></li>
+      <li><a href="https://stageup-backend.onrender.com/docs">Documentación Swagger / OpenAPI</a></li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h2>Respaldo local y arquitectura</h2>
+    <ul>
+      <li>Contenedores y Mailpit: <code>docker-compose.yml</code></li>
+      <li>Manifiestos: carpeta <code>k8s/</code></li>
+      <li>Base de datos y respaldos: carpetas <code>base de datos/</code> y <code>copias de seguridad/</code></li>
+    </ul>
+    <p><strong>Nota de revisión:</strong> El entorno gratuito de Render puede tardar en despertar (<em>cold start</em>) y el inicio de sesión web tiene pendiente un ajuste de CORS en producción; las pruebas de código, SQL, respaldos y manifiestos están completos en el repositorio.</p>
+  </div>
+</body>
+</html>
