@@ -1,16 +1,4 @@
--- =====================================================================
--- StageUp - Script de base de datos (PostgreSQL)
--- Cómo usarlo: en pgAdmin 4 abre Query Tool sobre la base "stageup"
--- y ejecuta este archivo completo (F5). Es seguro ejecutarlo varias
--- veces: no borra datos existentes, solo crea lo que falte.
---
--- Parte 1: usuarios, músicos, log de accesos y recuperación de contraseña.
--- Parte 2: agrupaciones, salas, espacios, eventos y contrataciones.
--- =====================================================================
 
--- ---------------------------------------------------------------------
--- 1. ROLES
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS roles (
     id_rol      SERIAL PRIMARY KEY,
     nombre      VARCHAR(30) NOT NULL UNIQUE,
@@ -37,13 +25,10 @@ CREATE TABLE IF NOT EXISTS usuarios (
     fecha_registro    TIMESTAMP    NOT NULL DEFAULT NOW()
 );
 
--- El correo debe ser único sin importar mayúsculas/minúsculas
 CREATE UNIQUE INDEX IF NOT EXISTS ux_usuarios_correo
     ON usuarios (LOWER(correo));
 
--- ---------------------------------------------------------------------
--- 3. MÚSICOS (CRUD principal con eliminación lógica)
--- ---------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS musicos (
     id_musico             SERIAL PRIMARY KEY,
     id_usuario            INTEGER      NOT NULL UNIQUE REFERENCES usuarios(id_usuario),
@@ -62,12 +47,9 @@ CREATE TABLE IF NOT EXISTS musicos (
 CREATE INDEX IF NOT EXISTS ix_musicos_instrumento ON musicos (instrumento);
 CREATE INDEX IF NOT EXISTS ix_musicos_genero      ON musicos (genero_musical);
 
--- ---------------------------------------------------------------------
--- 4. LOG DE ACCESOS (usuario, ip, evento, navegador, fecha y hora)
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS log_accesos (
     id_log     SERIAL PRIMARY KEY,
-    id_usuario INTEGER REFERENCES usuarios(id_usuario),  -- puede ser NULL si el correo no existe
+    id_usuario INTEGER REFERENCES usuarios(id_usuario),
     correo     VARCHAR(120),
     ip         VARCHAR(45),
     evento     VARCHAR(20) NOT NULL
@@ -79,10 +61,7 @@ CREATE TABLE IF NOT EXISTS log_accesos (
 CREATE INDEX IF NOT EXISTS ix_log_usuario ON log_accesos (id_usuario);
 CREATE INDEX IF NOT EXISTS ix_log_fecha   ON log_accesos (fecha_hora DESC);
 
--- ---------------------------------------------------------------------
--- 5. RECUPERACIÓN DE CONTRASEÑA
--- Se guarda solo el HASH del token (nunca el token en claro).
--- ---------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS recuperacion_contrasena (
     id_recuperacion SERIAL PRIMARY KEY,
     id_usuario      INTEGER      NOT NULL REFERENCES usuarios(id_usuario),
@@ -94,19 +73,8 @@ CREATE TABLE IF NOT EXISTS recuperacion_contrasena (
 
 CREATE INDEX IF NOT EXISTS ix_recuperacion_usuario ON recuperacion_contrasena (id_usuario);
 
--- =====================================================================
--- PARTE 2: AGRUPACIONES, SALAS, ESPACIOS, EVENTOS Y CONTRATACIONES
--- Regla general: nada se borra de verdad. Los catálogos usan "activo"
--- (eliminación lógica) y los trámites usan "estado" (cancelada, rechazada...).
--- =====================================================================
-
--- Necesaria para impedir que dos reservas se crucen en el mismo horario
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
--- ---------------------------------------------------------------------
--- 6. AGRUPACIONES
--- El músico que la crea queda como líder (ver tabla integrantes).
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS agrupaciones (
     id_agrupacion     SERIAL PRIMARY KEY,
     id_musico_creador INTEGER      NOT NULL REFERENCES musicos(id_musico),

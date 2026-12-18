@@ -1,9 +1,4 @@
--- ---------------------------------------------------------------------
--- MIGRACIÓN v3: teléfono / WhatsApp de los músicos (las bandas usan el de su líder).
---   psql -U postgres -d stageup -f database/migracion_v3_telefonos.sql
--- Es segura sobre una base ya creada y se puede ejecutar varias veces.
--- (Una base nueva creada con stageup_bd.sql ya la incluye.)
--- ---------------------------------------------------------------------
+
 ALTER TABLE musicos ADD COLUMN IF NOT EXISTS telefono VARCHAR(20);
 
 DO $$
